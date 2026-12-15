@@ -2,11 +2,9 @@ name: publish
 # Публикация на PyPI через Trusted Publishing (без токенов в репозитории).
 # Один раз: pypi.org → Account → Publishing → Add pending publisher:
 #   project ru-mcp, owner RoXyGeNOFF, repo ru-mcp, workflow publish.yml, environment pypi.
-# Дальше — Actions → publish → Run workflow (или автоматически при публикации релиза).
+# Дальше — Actions → publish → Run workflow (после настройки можно добавить триггер release: published).
 on:
   workflow_dispatch:
-  release:
-    types: [published]
 jobs:
   pypi:
     runs-on: ubuntu-latest
