@@ -36,6 +36,12 @@ def _period(date_from, date_to, days=30):
     return date_from or str(date.fromisoformat(to) - timedelta(days=days - 1)), to
 
 
+def _num(x):
+    if isinstance(x, float):
+        return int(x) if x.is_integer() else round(x, 2)
+    return x
+
+
 def _table(res):
     """Ответ /stat/v1/data → плоские строки {измерения..., метрики...} + итоги."""
     q = res.get("query", {})
@@ -44,9 +50,9 @@ def _table(res):
     rows = []
     for row in res.get("data", []):
         r = {d: (v.get("name") or v.get("id")) for d, v in zip(dims, row.get("dimensions", []))}
-        r |= {m: round(x, 2) if isinstance(x, float) else x for m, x in zip(mets, row.get("metrics", []))}
+        r |= {m: _num(x) for m, x in zip(mets, row.get("metrics", []))}
         rows.append(r)
-    totals = {m: round(x, 2) if isinstance(x, float) else x for m, x in zip(mets, res.get("totals", []))}
+    totals = {m: _num(x) for m, x in zip(mets, res.get("totals", []))}
     out = {"rows": rows, "totals": totals, "total_rows": res.get("total_rows")}
     if res.get("sampled"):
         out["_note"] = f"Данные по выборке {res.get('sample_share')} — для точности укажите accuracy=full."
