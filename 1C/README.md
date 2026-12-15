@@ -1,4 +1,4 @@
-# onec-mcp — MCP-сервер для 1С:Предприятие
+# 1c-mcp — MCP-сервер для 1С:Предприятие
 
 Подключает 1С:Предприятие к Claude, Cursor и другим клиентам [MCP](https://modelcontextprotocol.io): ИИ-ассистент сам читает данные кабинета и отвечает на вопросы.
 
@@ -28,17 +28,17 @@
 
 **Claude Code:**
 ```bash
-claude mcp add onec -e ONEC_ODATA_URL=... -e ONEC_USER=... -e ONEC_PASSWORD=... -- \
-  uvx --from "git+https://github.com/RoXyGeNOFF/ru-mcp#subdirectory=onec" onec-mcp
+claude mcp add 1c -e ONEC_ODATA_URL=... -e ONEC_USER=... -e ONEC_PASSWORD=... -- \
+  uvx --from "git+https://github.com/RoXyGeNOFF/ru-mcp#subdirectory=1C" 1c-mcp
 ```
 
 **Claude Desktop / Cursor** (`claude_desktop_config.json`, `.cursor/mcp.json`):
 ```json
 {
   "mcpServers": {
-    "onec": {
+    "1c": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/RoXyGeNOFF/ru-mcp#subdirectory=onec", "onec-mcp"],
+      "args": ["--from", "git+https://github.com/RoXyGeNOFF/ru-mcp#subdirectory=1C", "1c-mcp"],
       "env": {
         "ONEC_ODATA_URL": "http://server/base/odata/standard.odata",
         "ONEC_USER": "api",
