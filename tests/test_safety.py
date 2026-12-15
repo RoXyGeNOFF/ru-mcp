@@ -97,6 +97,9 @@ def test_check_gates(monkeypatch):
     with pytest.raises(safety.Blocked, match="confirm"):
         safety.check("wb", "money", False)
     safety.check("wb", "money", True)
+    monkeypatch.delenv("WB_ALLOW_WRITE")
+    with pytest.raises(safety.Blocked, match="ALLOW_WRITE"):
+        safety.check("wb", "money", True)  # деньги без разрешения на запись не проходят
 
 
 @pytest.mark.parametrize("service,method,expected", [

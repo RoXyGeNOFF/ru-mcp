@@ -132,9 +132,10 @@ def allowed(service: str, level: str) -> bool:
     env = service.upper().replace("-", "_")
     if level == "read":
         return True
+    write = os.environ.get(f"{env}_ALLOW_WRITE") == "1"
     if level == "money":
-        return os.environ.get(f"{env}_ALLOW_MONEY") == "1"
-    return os.environ.get(f"{env}_ALLOW_WRITE") == "1"
+        return write and os.environ.get(f"{env}_ALLOW_MONEY") == "1"
+    return write
 
 
 def check(service: str, level: str, confirm: bool) -> None:
@@ -142,13 +143,15 @@ def check(service: str, level: str, confirm: bool) -> None:
     env = service.upper().replace("-", "_")
     if level == "read":
         return
+    # Деньги — надстройка над записью: нужны оба флага, иначе удаление с ценой в теле
+    # (переквалифицированное в money) прошло бы без разрешения на запись
+    if os.environ.get(f"{env}_ALLOW_WRITE") != "1":
+        raise Blocked(f"Метод меняет данные ({level}). Сервер запущен только на чтение: для записи человек должен "
+                      f"запустить его с {env}_ALLOW_WRITE=1" + (f" и {env}_ALLOW_MONEY=1." if level == "money" else "."))
     if level == "money":
         if os.environ.get(f"{env}_ALLOW_MONEY") != "1":
             raise Blocked(f"Метод тратит или меняет деньги (цены, ставки, бюджеты). Он выключен: человек должен "
                           f"запустить сервер с {env}_ALLOW_MONEY=1. Предложите пользователю сделать это вручную в кабинете.")
-    elif os.environ.get(f"{env}_ALLOW_WRITE") != "1":
-        raise Blocked(f"Метод меняет данные ({level}). Сервер запущен только на чтение: для записи человек должен "
-                      f"запустить его с {env}_ALLOW_WRITE=1.")
     if not confirm:
         raise Blocked(f"Метод уровня «{level}». Покажите пользователю, что именно изменится, получите его согласие "
                       f"и повторите вызов с confirm=true.")

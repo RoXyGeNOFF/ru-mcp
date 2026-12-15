@@ -78,7 +78,7 @@ def register(mcp, svc: str, catalogs: list[str], send: Callable[..., Any], title
             "write": f"Нужен {svc.upper()}_ALLOW_WRITE=1 при запуске сервера и confirm=true после согласия пользователя.",
             "destructive": f"Нужен {svc.upper()}_ALLOW_WRITE=1 и confirm=true. Действие необратимо — "
                            f"сначала покажите пользователю, что будет удалено или отменено.",
-            "money": f"Выключено, пока человек не запустит сервер с {svc.upper()}_ALLOW_MONEY=1. "
+            "money": f"Выключено, пока человек не запустит сервер с {svc.upper()}_ALLOW_WRITE=1 и {svc.upper()}_ALLOW_MONEY=1. "
                      f"Затем — confirm=true после явного согласия на сумму.",
         }[o["level"]]
         return d
