@@ -1,5 +1,7 @@
 # ru-mcp — MCP-серверы для российских сервисов
 
+[![RoXyGeNOFF/ru-mcp MCP server](https://glama.ai/mcp/servers/RoXyGeNOFF/ru-mcp/badges/score.svg)](https://glama.ai/mcp/servers/RoXyGeNOFF/ru-mcp)
+
 Подключите **1С, Авито, Яндекс.Директ, Ozon и Wildberries** к Claude, Cursor и любому клиенту [Model Context Protocol](https://modelcontextprotocol.io). ИИ-ассистент сам читает данные кабинетов: статистику, заказы, остатки, расходы, сообщения. Он отвечает на вопросы обычным языком: «какие объявления не дают звонков?», «что заканчивается на складе?», «куда ушёл бюджет Директа?».
 
 | Сервер | Что умеет | Инструментов |
@@ -26,6 +28,11 @@ claude mcp add avito -e AVITO_CLIENT_ID=... -e AVITO_CLIENT_SECRET=... -- \
   uvx --from "git+https://github.com/RoXyGeNOFF/ru-mcp#subdirectory=avito" avito-mcp
 ```
 Настройка Claude Desktop и Cursor, а также где взять ключи — в README каждого сервера.
+
+## Glama
+Серверы есть в каталоге [Glama](https://glama.ai/mcp/servers/RoXyGeNOFF/ru-mcp). Там можно:
+- посмотреть инструменты и оценку качества;
+- проверить сервер онлайн через [MCP Inspector](https://glama.ai/mcp/inspector) до установки.
 
 ## English
 MCP servers for Russian business platforms: **1C:Enterprise (OData), Avito, Yandex Direct, Ozon Seller API, Wildberries**. Read-only by default, write tools are opt-in via `*_ALLOW_WRITE=1`, no money-spending actions. Python, `mcp` SDK 2.x, run with `uvx`.
