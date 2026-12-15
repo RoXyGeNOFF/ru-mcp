@@ -56,11 +56,14 @@ MONEY_SERVICES = {"keywordbids", "bids", "bidmodifiers", "strategies"}
 MONEY_METHODS = {"set", "setAuto", "setBids", "resume", "unarchive", "moderate"}
 
 
-def level(service: str, method: str) -> str:
+def level(service: str, method: str, params=None) -> str:
     """read — получение; money — ставки, бюджеты, стратегии и всё, что запускает показы (resume, moderate);
     destructive — удаление и архив; write — остальное (в т.ч. остановка показов)."""
     if method in READ:
         return "read"
+    # keywords.add/update, audiencetargets.add и т.п. принимают Bid/ContextBid/Strategy в параметрах
+    if params is not None and safety.body_has_money(params):
+        return "money"
     if service in MONEY_SERVICES or method in MONEY_METHODS or (service == "campaigns" and method in ("add", "update")):
         return "money"
     if method in ("delete", "archive"):
@@ -133,7 +136,7 @@ def setup(mcp):
         if service not in SERVICES:
             raise ToolError(f"Нет сервиса {service}. Есть: {', '.join(SERVICES)}")
         try:
-            safety.check(SVC, level(service, method), confirm)
+            safety.check(SVC, level(service, method, params), confirm)
         except safety.Blocked as e:
             raise ToolError(str(e)) from None
         return tools.finish(call(service, method, params, account, client_login), max_items)

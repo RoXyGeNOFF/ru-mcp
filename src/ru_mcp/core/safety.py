@@ -58,6 +58,28 @@ OVERRIDES = {
 }
 
 
+MONEY_FIELD = re.compile(r"^(price|old_?price|min_?price|marketing_?price|premium_?price|prices|discount\w*|"
+                         r"club_?discount|bid|bids|\w*_bid|cpm|cpc|budget\w*|daily_?budget|strategy\w*|"
+                         r"average_?cp[cma]|context_?bid|bidding_?strategy|vat|currency_?code_?price)$", re.I)
+
+
+def body_has_money(schema, depth: int = 0) -> bool:
+    """Есть ли в схеме тела (или в самом теле запроса) поля цены, скидки, ставки, бюджета, стратегии.
+    Нужна потому, что «создать или обновить товар» в Ozon/WB заодно ставит цену."""
+    if depth > 8:
+        return False
+    if isinstance(schema, dict):
+        for k, v in schema.items():
+            name = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", str(k))
+            if MONEY_FIELD.match(name) and k not in ("properties", "items", "type", "d", "required"):
+                return True
+            if body_has_money(v, depth + 1):
+                return True
+    elif isinstance(schema, list):
+        return any(body_has_money(x, depth + 1) for x in schema)
+    return False
+
+
 def _tokens(segment: str) -> set[str]:
     return set(re.split(r"[-_.]", segment)) | {segment}
 

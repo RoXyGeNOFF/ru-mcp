@@ -20,7 +20,8 @@ MUST_BE_MONEY = {
            "/adv/v1/budget/deposit", "/api/advert/v1/bids", "/api/v1/calendar/promotions/upload",
            "/api/advert/v0/daily-limits", "/adv/v0/start"],
     "ozon": ["/v1/product/import/prices", "/v1/product/update/discount", "/v1/actions/products/activate",
-             "/v1/pricing-strategy/create", "/v1/seller-actions/create/discount", "/v1/seller-actions/change-activity"],
+             "/v1/pricing-strategy/create", "/v1/seller-actions/create/discount", "/v1/seller-actions/change-activity",
+             "/v3/product/import", "/v1/product/import-by-sku"],
     "ozon_perf": ["/api/client/campaign/{campaignId}/activate", "/api/client/campaign/search_promo/v2/bids/set",
                   "/api/client/search_promo/product/enable", "/api/client/campaign/all_sku_promo/activate",
                   "/api/client/campaign/all_sku_promo/set_bid"],
@@ -107,3 +108,14 @@ def test_check_gates(monkeypatch):
 ])
 def test_direct_levels(service, method, expected):
     assert direct_level(service, method) == expected
+
+
+@pytest.mark.parametrize("service,method,params", [
+    ("keywords", "add", {"Keywords": [{"Keyword": "дом", "AdGroupId": 1, "Bid": 30000000}]}),
+    ("keywords", "update", {"Keywords": [{"Id": 1, "ContextBid": 1}]}),
+    ("audiencetargets", "add", {"AudienceTargets": [{"AdGroupId": 1, "ContextBid": 5}]}),
+    ("adgroups", "update", {"AdGroups": [{"Id": 1, "BiddingStrategy": {}}]}),
+])
+def test_direct_bids_in_params_are_money(service, method, params):
+    assert direct_level(service, method, params) == "money"
+    assert direct_level("keywords", "add", {"Keywords": [{"Keyword": "дом", "AdGroupId": 1}]}) == "write"

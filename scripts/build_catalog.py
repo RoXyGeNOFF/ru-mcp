@@ -15,7 +15,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from ru_mcp.core.safety import classify  # noqa: E402
+from ru_mcp.core.safety import body_has_money, classify  # noqa: E402
+
+
+def raise_for_body(level, body):
+    """Запись, у которой в теле есть цена/скидка/ставка/бюджет, — это деньги."""
+    return "money" if level in ("write", "destructive") and body is not None and body_has_money(body) else level
 
 VERBS = ("get", "post", "put", "patch", "delete")
 
@@ -119,8 +124,9 @@ def build_ops(spec, service, section_of=None, host=None, sec_name=None):
                 "section": sec_name or (tags[0] if tags else ""),
                 "summary": clean(op.get("summary", ""), 160),
                 "description": clean(op.get("description", ""), 600),
-                "level": classify(verb, path, readonly if isinstance(readonly, bool) else None, clean(op.get("summary", ""), 200),
-                                  ads=service == "ozon_perf" or "advert" in h),
+                "level": raise_for_body(classify(verb, path, readonly if isinstance(readonly, bool) else None,
+                                                 clean(op.get("summary", ""), 200),
+                                                 ads=service == "ozon_perf" or "advert" in h), body),
                 "deprecated": bool(op.get("deprecated")) or None,
                 "params": params or None,
                 "body": body,
@@ -165,7 +171,7 @@ def build_avito(spec):
         body = None
         if params.get("body"):
             body = {"type": "object", "properties": {n.strip(): {} for n in params["body"].split(",") if n.strip()}}
-        mine = classify(e["method"], e["path"], None, e["summary"])
+        mine = raise_for_body(classify(e["method"], e["path"], None, e["summary"]), body)
         level = max(mine, e["safety"], key=STRICT.index)
         if (e["method"], e["path"]) in AVITO_READ:
             level = "read"
