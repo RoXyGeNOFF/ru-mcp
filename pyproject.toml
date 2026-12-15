@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ru-mcp"
+version = "1.0.0"
+description = "MCP-серверы для Wildberries, Ozon, Авито, Яндекс.Директа и 1С: полное API, безопасность по умолчанию, защита персональных данных"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Denis Nekrasov", email = "Denis@GNekrasov.ru" }]
+keywords = ["mcp", "wildberries", "ozon", "avito", "yandex-direct", "1c", "odata", "marketplace", "claude"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Russian",
+  "Topic :: Office/Business",
+]
+dependencies = ["mcp>=2.0,<3", "httpx>=0.27", "defusedxml>=0.7"]
+
+[project.urls]
+Homepage = "https://github.com/RoXyGeNOFF/ru-mcp"
+
+[project.scripts]
+ru-mcp = "ru_mcp.cli:main"
+wildberries-mcp = "ru_mcp.cli:wb"
+ozon-mcp = "ru_mcp.cli:ozon"
+avito-mcp = "ru_mcp.cli:avito"
+yandex-direct-mcp = "ru_mcp.cli:direct"
+1c-mcp = "ru_mcp.cli:onec"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ru_mcp"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["specs/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

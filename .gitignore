@@ -4,3 +4,6 @@ __pycache__/
 uv.lock
 .env
 dist/
+specs/*
+!specs/avito.json
+!specs/README.md
