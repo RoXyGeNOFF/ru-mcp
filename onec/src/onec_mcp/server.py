@@ -29,9 +29,24 @@ http = httpx.Client(
 GUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 
+NAME = re.compile(r"[^\W\d]\w*")
+PERIOD = re.compile(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2})?")
+
+
+def _name(name: str) -> str:
+    """Имя объекта 1С идёт в путь URL: только буквы/цифры/_ и только опубликованные наборы."""
+    if not NAME.fullmatch(name):
+        raise ToolError(f"Некорректное имя объекта: {name!r}")
+    _, sets = _metadata()
+    if name not in sets:
+        raise ToolError(f"{name} не опубликован в OData. Список — onec_entities")
+    return quote(name, safe="")
+
+
 def req(method: str, path: str, params: dict | None = None, **kw):
+    """path уже собран из проверенных и закодированных частей."""
     p = {"$format": "json"} | (params or {})
-    r = http.request(method, quote(path, safe="/()'=,$_-:."), params=p, **kw)
+    r = http.request(method, path, params=p, **kw)
     if r.status_code >= 400:
         raise ToolError(f"1С {r.status_code} {method} {path}: {r.text[:800]}")
     return r.json() if r.content else {"ok": True}
@@ -57,7 +72,7 @@ def _metadata():
 def _key(entity: str, guid: str) -> str:
     if not GUID.match(guid):
         raise ToolError("guid должен быть Ref_Key вида 00000000-0000-0000-0000-000000000000")
-    return f"{entity}(guid'{guid}')"
+    return f"{_name(entity)}(guid'{guid}')"
 
 
 @mcp.tool()
@@ -90,7 +105,7 @@ def onec_query(entity: str, filter: str = "", select: str = "", orderby: str = "
     for k, v in (("$filter", filter), ("$select", select), ("$orderby", orderby), ("$expand", expand)):
         if v:
             params[k] = v
-    r = req("GET", entity, params)
+    r = req("GET", _name(entity), params)
     return {"count": len(r.get("value", [])), "value": r.get("value", r)}
 
 
@@ -109,13 +124,17 @@ def onec_register_balance(register: str, period: str = "", condition: str = "", 
     condition — условие на измерения в синтаксисе OData, например "Склад_Key eq guid'…'"."""
     args = []
     if period:
+        if not PERIOD.fullmatch(period):
+            raise ToolError("period: YYYY-MM-DD или YYYY-MM-DDTHH:MM:SS")
         args.append(f"Period=datetime'{period if 'T' in period else period + 'T23:59:59'}'")
     if condition:
-        args.append("Condition='" + condition.replace("'", "''") + "'")
+        if re.search(r"[/\\?#]", condition):
+            raise ToolError("В condition недопустимы символы / \\ ? #")
+        args.append("Condition='" + quote(condition.replace("'", "''"), safe="'=_-:.,() ").replace(" ", "%20") + "'")
     params = {"$top": top}
     if select:
         params["$select"] = select
-    r = req("GET", f"{register}/Balance({','.join(args)})", params)
+    r = req("GET", f"{_name(register)}/Balance({','.join(args)})", params)
     return {"count": len(r.get("value", [])), "value": r.get("value", r)}
 
 
@@ -124,7 +143,7 @@ if os.environ.get("ONEC_ALLOW_WRITE") == "1":
     def onec_create(entity: str, data: dict):
         """Создать объект: справочник, документ (непроведённым) или запись. data — поля как в onec_fields;
         ссылки передаются как <Поле>_Key с GUID."""
-        return req("POST", entity, json=data)
+        return req("POST", _name(entity), json=data)
 
     @mcp.tool()
     def onec_update(entity: str, guid: str, data: dict):

@@ -6,6 +6,7 @@
 Платных действий (VAS, продвижение, ставки) сервер не делает вовсе.
 """
 import os
+import re
 import time
 from datetime import date, timedelta
 
@@ -58,6 +59,14 @@ class Avito:
 
 
 avito = Avito()
+CHAT_ID = re.compile(r"[A-Za-z0-9_~:-]{1,128}")
+
+
+def _chat(chat_id: str) -> str:
+    """chat_id подставляется в путь API: только безопасные символы, без / . ? #."""
+    if not CHAT_ID.fullmatch(chat_id):
+        raise ToolError("Некорректный chat_id")
+    return chat_id
 
 
 def _period(date_from, date_to, days=30):
@@ -131,7 +140,7 @@ def avito_chats(unread_only: bool = False, limit: int = 50, offset: int = 0, ite
 @mcp.tool()
 def avito_chat_messages(chat_id: str, limit: int = 50, offset: int = 0):
     """Сообщения одного чата, новые сверху."""
-    return avito.req("GET", f"/messenger/v3/accounts/{avito.uid}/chats/{chat_id}/messages/",
+    return avito.req("GET", f"/messenger/v3/accounts/{avito.uid}/chats/{_chat(chat_id)}/messages/",
                      params={"limit": min(limit, 100), "offset": offset})
 
 
@@ -139,13 +148,13 @@ if os.environ.get("AVITO_ALLOW_WRITE") == "1":
     @mcp.tool()
     def avito_send_message(chat_id: str, text: str):
         """Отправить текстовое сообщение в чат Авито от имени аккаунта."""
-        return avito.req("POST", f"/messenger/v1/accounts/{avito.uid}/chats/{chat_id}/messages",
+        return avito.req("POST", f"/messenger/v1/accounts/{avito.uid}/chats/{_chat(chat_id)}/messages",
                          json={"message": {"text": text}, "type": "text"})
 
     @mcp.tool()
     def avito_mark_chat_read(chat_id: str):
         """Отметить чат прочитанным."""
-        return avito.req("POST", f"/messenger/v1/accounts/{avito.uid}/chats/{chat_id}/read")
+        return avito.req("POST", f"/messenger/v1/accounts/{avito.uid}/chats/{_chat(chat_id)}/read")
 
 
 def main():
