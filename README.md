@@ -1,7 +1,7 @@
 # ru-mcp — MCP-серверы для Wildberries, Ozon, Авито, Яндекс.Директа, Метрики, Wordstat и 1С
 
 [![tests](https://github.com/RoXyGeNOFF/ru-mcp/actions/workflows/tests.yml/badge.svg)](https://github.com/RoXyGeNOFF/ru-mcp/actions/workflows/tests.yml)
-[![RoXyGeNOFF/ru-mcp MCP server](https://glama.ai/mcp/servers/RoXyGeNOFF/ru-mcp/badges/score.svg)](https://glama.ai/mcp/servers/RoXyGeNOFF/ru-mcp)
+[![PyPI](https://img.shields.io/pypi/v/ru-mcp)](https://pypi.org/project/ru-mcp/) [![RoXyGeNOFF/ru-mcp MCP server](https://glama.ai/mcp/servers/RoXyGeNOFF/ru-mcp/badges/score.svg)](https://glama.ai/mcp/servers/RoXyGeNOFF/ru-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Подключите Claude, Cursor или любого MCP-агента к кабинетам продавца и рекламы. Агент сможет спрашивать
@@ -68,8 +68,8 @@
 
 **Claude Code:**
 ```bash
-claude mcp add wb -e WB_TOKEN=... -- uvx --from git+https://github.com/RoXyGeNOFF/ru-mcp ru-mcp wb
-claude mcp add ozon -e OZON_CLIENT_ID=... -e OZON_API_KEY=... -- uvx --from git+https://github.com/RoXyGeNOFF/ru-mcp ru-mcp ozon
+claude mcp add wb -e WB_TOKEN=... -- uvx ru-mcp wb
+claude mcp add ozon -e OZON_CLIENT_ID=... -e OZON_API_KEY=... -- uvx ru-mcp ozon
 ```
 
 **Claude Desktop, Cursor, Windsurf** (`claude_desktop_config.json` / `.cursor/mcp.json`):
@@ -78,7 +78,7 @@ claude mcp add ozon -e OZON_CLIENT_ID=... -e OZON_API_KEY=... -- uvx --from git+
   "mcpServers": {
     "wb": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/RoXyGeNOFF/ru-mcp", "ru-mcp", "wb"],
+      "args": ["ru-mcp", "wb"],
       "env": { "WB_TOKEN": "..." }
     }
   }
@@ -86,7 +86,7 @@ claude mcp add ozon -e OZON_CLIENT_ID=... -e OZON_API_KEY=... -- uvx --from git+
 ```
 
 Несколько сервисов в одном сервере: `ru-mcp wb ozon avito`, для рекламы — `ru-mcp direct metrika wordstat`. Все, для которых заданы ключи: `ru-mcp all`.
-Проверка: `uvx --from git+https://github.com/RoXyGeNOFF/ru-mcp ru-mcp doctor`.
+Проверка: `uvx ru-mcp doctor`.
 
 ## Ключи
 

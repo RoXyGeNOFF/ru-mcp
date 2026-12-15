@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ru-mcp"
 version = "1.1.0"
-description = "MCP-серверы для Wildberries, Ozon, Авито, Яндекс.Директа и 1С: полное API, безопасность по умолчанию, защита персональных данных"
+description = "MCP-серверы для Wildberries, Ozon, Авито, Яндекс.Директа, Метрики, Wordstat и 1С: полное API, безопасность по умолчанию, защита персональных данных"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
