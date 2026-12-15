@@ -1,0 +1,18 @@
+[project]
+name = "ozon-mcp"
+version = "0.1.0"
+description = "MCP-сервер для Ozon Seller API: товары, остатки, цены, отправления, аналитика, начисления"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["mcp>=2.0,<3", "httpx>=0.27"]
+
+[project.scripts]
+ozon-mcp = "ozon_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ozon_mcp"]
