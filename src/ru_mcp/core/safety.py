@@ -128,13 +128,18 @@ class Blocked(Exception):
     pass
 
 
+def _on(name: str) -> bool:
+    """1/true/yes — включено (Claude Desktop передаёт флажки из окна установки как true/false)."""
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def allowed(service: str, level: str) -> bool:
     env = service.upper().replace("-", "_")
     if level == "read":
         return True
-    write = os.environ.get(f"{env}_ALLOW_WRITE") == "1"
+    write = _on(f"{env}_ALLOW_WRITE")
     if level == "money":
-        return write and os.environ.get(f"{env}_ALLOW_MONEY") == "1"
+        return write and _on(f"{env}_ALLOW_MONEY")
     return write
 
 
@@ -145,11 +150,11 @@ def check(service: str, level: str, confirm: bool) -> None:
         return
     # Деньги — надстройка над записью: нужны оба флага, иначе удаление с ценой в теле
     # (переквалифицированное в money) прошло бы без разрешения на запись
-    if os.environ.get(f"{env}_ALLOW_WRITE") != "1":
+    if not _on(f"{env}_ALLOW_WRITE"):
         raise Blocked(f"Метод меняет данные ({level}). Сервер запущен только на чтение: для записи человек должен "
                       f"запустить его с {env}_ALLOW_WRITE=1" + (f" и {env}_ALLOW_MONEY=1." if level == "money" else "."))
     if level == "money":
-        if os.environ.get(f"{env}_ALLOW_MONEY") != "1":
+        if not _on(f"{env}_ALLOW_MONEY"):
             raise Blocked(f"Метод тратит или меняет деньги (цены, ставки, бюджеты). Он выключен: человек должен "
                           f"запустить сервер с {env}_ALLOW_MONEY=1. Предложите пользователю сделать это вручную в кабинете.")
     if not confirm:

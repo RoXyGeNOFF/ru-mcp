@@ -1,4 +1,4 @@
-# ru-mcp — MCP-серверы для Wildberries, Ozon, Авито, Яндекс.Директа и 1С
+# ru-mcp — MCP-серверы для Wildberries, Ozon, Авито, Яндекс.Директа, Метрики, Wordstat и 1С
 
 [![tests](https://github.com/RoXyGeNOFF/ru-mcp/actions/workflows/tests.yml/badge.svg)](https://github.com/RoXyGeNOFF/ru-mcp/actions/workflows/tests.yml)
 [![RoXyGeNOFF/ru-mcp MCP server](https://glama.ai/mcp/servers/RoXyGeNOFF/ru-mcp/badges/score.svg)](https://glama.ai/mcp/servers/RoXyGeNOFF/ru-mcp)
@@ -16,6 +16,8 @@
 | **Авито** | 64 | эффективность объявлений и цена контакта (CPL), чаты, отправка сообщения |
 | **Яндекс.Директ** | все сервисы API v5/v501 (28) | кампании, отчёты с итогами, CPC и CPA, любой метод через `direct_call` |
 | **1С:Предприятие** | любая конфигурация через OData | запросы, остатки и обороты регистров, срезы, движения документа, несколько баз |
+| **Яндекс Метрика** | API отчётов и управления | счётчики, цели, любой отчёт, сводка по источникам и кампаниям Директа с конверсией |
+| **Wordstat** | Search API Yandex Cloud | частотность и похожие запросы, сезонность, регионы спроса |
 
 ## Чем отличается
 
@@ -41,9 +43,28 @@
   запрос на другой метод). XML 1С разбирается через defusedxml.
 - **`ru-mcp doctor`** проверяет ключи и связь со всеми сервисами, ничего не меняя.
 
+## Готовые сценарии
+
+В Claude Desktop и Claude Code они видны как команды. Каждый задаёт план работы, а записи и траты
+предлагает, но не выполняет без вашего согласия:
+
+| Сценарий | Что делает | Нужны сервисы |
+|---|---|---|
+| `seller_morning_brief` | утренняя сводка: продажи и выкуп, что собрать, что заканчивается, отзывы, аномалии | WB и/или Ozon |
+| `reviews_triage` | неотвеченные отзывы и вопросы WB, сгруппированные по темам, с черновиками ответов | WB |
+| `ads_audit` | аудит Директа: CPA по кампаниям, мусорные запросы и площадки, сверка с Метрикой | Директ (+ Метрика) |
+| `avito_audit` | цена контакта, объявления без контактов, на что уходят деньги | Авито |
+| `stock_reconcile` | сверка остатков 1С с WB/Ozon по артикулам | 1С + WB/Ozon |
+| `semantic_core` | семантика из Wordstat: кластеры, минус-слова, сезонность, регионы | Wordstat (+ Директ) |
+
 ## Установка
 
-Нужен [uv](https://docs.astral.sh/uv/). Отдельно ничего ставить не нужно.
+**Claude Desktop в один клик:** скачайте расширение нужного сервиса со страницы
+[Releases](https://github.com/RoXyGeNOFF/ru-mcp/releases/latest) (`ru-mcp-wb.mcpb`, `ru-mcp-ozon.mcpb`,
+`ru-mcp-avito.mcpb`, `ru-mcp-direct.mcpb`, `ru-mcp-1c.mcpb`, `ru-mcp-metrika.mcpb`, `ru-mcp-wordstat.mcpb`),
+откройте его двойным щелчком и введите ключи в окне установки.
+
+Для остальных клиентов нужен [uv](https://docs.astral.sh/uv/). Отдельно ничего ставить не нужно.
 
 **Claude Code:**
 ```bash
@@ -64,7 +85,7 @@ claude mcp add ozon -e OZON_CLIENT_ID=... -e OZON_API_KEY=... -- uvx --from git+
 }
 ```
 
-Несколько сервисов в одном сервере: `ru-mcp wb ozon avito`. Все, для которых заданы ключи: `ru-mcp all`.
+Несколько сервисов в одном сервере: `ru-mcp wb ozon avito`, для рекламы — `ru-mcp direct metrika wordstat`. Все, для которых заданы ключи: `ru-mcp all`.
 Проверка: `uvx --from git+https://github.com/RoXyGeNOFF/ru-mcp ru-mcp doctor`.
 
 ## Ключи
@@ -75,6 +96,8 @@ claude mcp add ozon -e OZON_CLIENT_ID=... -e OZON_API_KEY=... -- uvx --from git+
 | Ozon | `OZON_CLIENT_ID`, `OZON_API_KEY`; для рекламы — `OZON_PERF_CLIENT_ID`, `OZON_PERF_CLIENT_SECRET` | Кабинет → Настройки → Seller API; реклама — кабинет Ozon Performance → API-ключи |
 | Авито | `AVITO_CLIENT_ID`, `AVITO_CLIENT_SECRET` | [avito.ru/professionals/api](https://www.avito.ru/professionals/api) |
 | Яндекс.Директ | `YANDEX_DIRECT_TOKEN`, при необходимости `YANDEX_DIRECT_CLIENT_LOGIN`, `YANDEX_DIRECT_SANDBOX=1` | OAuth-токен приложения с доступом к API Директа ([инструкция](https://yandex.ru/dev/direct/doc/ru/concepts/register)) |
+| Метрика | `YANDEX_METRIKA_TOKEN` (если не задан — берётся `YANDEX_DIRECT_TOKEN`) | OAuth-токен с правом `metrika:read` |
+| Wordstat | `YANDEX_SEARCH_API_KEY`, при необходимости `YANDEX_CLOUD_FOLDER_ID` | API-ключ сервисного аккаунта Yandex Cloud с ролью `search-api.webSearch.user`; запросы платные по тарифу Search API |
 | 1С | `ONEC_ODATA_URL` (`http://сервер/база/odata/standard.odata`), `ONEC_USER`, `ONEC_PASSWORD`, `ONEC_VERIFY_TLS=0` для самоподписанного сертификата | Публикация базы на веб-сервере + состав объектов обработкой «Настройка автоматического REST-сервиса» |
 
 Разрешения: `WB_ALLOW_WRITE`, `WB_ALLOW_MONEY`, `OZON_ALLOW_*`, `AVITO_ALLOW_*`, `YANDEX_DIRECT_ALLOW_*`,
@@ -119,12 +142,12 @@ uv sync && uv run pytest
 ## English
 
 MCP servers for Russian e-commerce and business platforms: **Wildberries** (309 API methods), **Ozon**
-Seller + Performance (548), **Avito** (64), **Yandex Direct** (all API v5 services) and **1C:Enterprise**
+Seller + Performance (548), **Avito** (64), **Yandex Direct** (all API v5 services), **Yandex Metrica**, **Wordstat** and **1C:Enterprise**
 (any configuration via OData). Full API through `search` / `describe` / `call` meta-tools plus curated tools
 with server-side analytics. Every method has a risk level (read / write / destructive / money). Writes require
 `*_ALLOW_WRITE=1` and `confirm=true`; prices, bids, budgets and promotion require a separate `*_ALLOW_MONEY=1`.
 Buyer personal data (phones, emails, names, addresses, cards) is pseudonymized before it reaches the model.
-Multi-account, retries, token-saving output, `ru-mcp doctor`. Python, MCP SDK 2.x, run with `uvx`.
+Ready-made prompts (morning brief, review triage, ads audit, stock reconciliation, keyword research), one-click Claude Desktop extensions (.mcpb), multi-account, retries, token-saving output, `ru-mcp doctor`. Python, MCP SDK 2.x, run with `uvx`.
 
 ## Нужна интеграция под ваш бизнес?
 

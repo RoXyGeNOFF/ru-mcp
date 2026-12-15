@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ru-mcp"
-version = "1.0.0"
+version = "1.1.0"
 description = "MCP-серверы для Wildberries, Ozon, Авито, Яндекс.Директа и 1С: полное API, безопасность по умолчанию, защита персональных данных"
 readme = "README.md"
 license = "MIT"
@@ -29,6 +29,8 @@ ozon-mcp = "ru_mcp.cli:ozon"
 avito-mcp = "ru_mcp.cli:avito"
 yandex-direct-mcp = "ru_mcp.cli:direct"
 1c-mcp = "ru_mcp.cli:onec"
+yandex-metrika-mcp = "ru_mcp.cli:metrika"
+wordstat-mcp = "ru_mcp.cli:wordstat"
 
 [dependency-groups]
 dev = ["pytest>=8"]

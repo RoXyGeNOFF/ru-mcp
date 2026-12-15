@@ -122,3 +122,18 @@ def test_onec_write_blocked(onec):
     mcp, _ = onec
     r = run(mcp, "onec_create", {"entity": "Catalog_Контрагенты", "data": {"Description": "x"}, "confirm": True})
     assert "ALLOW_WRITE" in str(r)
+
+
+def test_prompts_follow_services():
+    names = {p.name for p in asyncio.run(build(["avito"]).list_prompts())}
+    assert names == {"avito_audit"}
+    full = {p.name for p in asyncio.run(build(["wb", "ozon", "avito", "direct", "1c", "metrika", "wordstat"]).list_prompts())}
+    assert {"seller_morning_brief", "reviews_triage", "ads_audit", "stock_reconcile", "semantic_core"} <= full
+    text = asyncio.run(build(["direct", "metrika"]).get_prompt("ads_audit", {"days": "7"})).messages[0].content.text
+    assert "metrika_sources_summary" in text and "согласия" in text
+
+
+def test_metrika_rejects_injection(monkeypatch):
+    monkeypatch.setenv("YANDEX_METRIKA_TOKEN", "x")
+    r = run(build(["metrika"]), "metrika_report", {"counter_id": 1, "filters": "a&ids=2"})
+    assert "Недопустимые" in str(r)

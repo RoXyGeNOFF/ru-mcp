@@ -2,6 +2,7 @@
 
     ru-mcp wb                 # Wildberries
     ru-mcp ozon avito         # несколько сервисов в одном сервере
+    ru-mcp direct metrika wordstat   # реклама: Директ + Метрика + Wordstat
     ru-mcp all                # всё, для чего заданы ключи
     ru-mcp doctor             # проверить ключи и связь, ничего не меняя
 """
@@ -18,9 +19,13 @@ SERVICES = {
     "avito": ("avito", "AVITO_CLIENT_ID", "Авито"),
     "direct": ("direct", "YANDEX_DIRECT_TOKEN", "Яндекс.Директ"),
     "1c": ("onec", "ONEC_ODATA_URL", "1С"),
+    "metrika": ("metrika", "YANDEX_METRIKA_TOKEN", "Яндекс Метрика"),
+    "wordstat": ("wordstat", "YANDEX_SEARCH_API_KEY", "Wordstat"),
 }
-ALIASES = {"wildberries": "wb", "yandex-direct": "direct", "onec": "1c", "1с": "1c"}
-CHECKS = {"wb": "wb_check", "ozon": "ozon_check", "avito": "avito_check", "direct": "direct_check", "1c": "onec_check"}
+ALIASES = {"wildberries": "wb", "yandex-direct": "direct", "onec": "1c", "1с": "1c", "метрика": "metrika",
+           "yandex-metrika": "metrika", "вордстат": "wordstat"}
+CHECKS = {"wb": "wb_check", "ozon": "ozon_check", "avito": "avito_check", "direct": "direct_check", "1c": "onec_check",
+          "metrika": "metrika_counters", "wordstat": None}
 
 
 def _resolve(names):
@@ -41,6 +46,8 @@ def build(names):
     mcp = MCPServer("ru-mcp" if len(names) > 1 else f"ru-mcp-{names[0]}")
     for n in names:
         importlib.import_module(f"ru_mcp.services.{SERVICES[n][0]}").setup(mcp)
+    from .prompts import register
+    register(mcp, set(names))
     return mcp
 
 
@@ -56,6 +63,9 @@ def doctor(names):
     mcp = build(configured)
     bad = 0
     for n in configured:
+        if not CHECKS.get(n):
+            print(f"➖ {SERVICES[n][2]}: ключ задан; проверка без платного запроса недоступна")
+            continue
         try:
             res = asyncio.run(mcp.call_tool(CHECKS[n], {}))
             content = getattr(res, "content", res if isinstance(res, list) else [])
@@ -93,3 +103,5 @@ ozon = _single("ozon")
 avito = _single("avito")
 direct = _single("direct")
 onec = _single("1c")
+metrika = _single("metrika")
+wordstat = _single("wordstat")
